@@ -1,0 +1,224 @@
+[
+  {
+    "name": "token reused never (a token per request)",
+    "file": "src/app.js",
+    "from": "(token.expiresMono === null || mono < token.expiresMono - TOKEN_EARLY)",
+    "to": "false"
+  },
+  {
+    "name": "token renewed only once expired",
+    "file": "src/app.js",
+    "from": "mono < token.expiresMono - TOKEN_EARLY",
+    "to": "mono < token.expiresMono"
+  },
+  {
+    "name": "no spacing between token requests",
+    "file": "src/app.js",
+    "from": "if (this.lastTokenMono !== null && mono - this.lastTokenMono < spacing) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "refused credentials sent again",
+    "file": "src/app.js",
+    "from": "if (this.isRefused() && !this.probing) return { ok: false, kind: 'refused' };",
+    "to": ""
+  },
+  {
+    "name": "refusal not persisted",
+    "file": "src/app.js",
+    "from": "          this.persisted.refused = this.credentialPrints(creds);\n",
+    "to": ""
+  },
+  {
+    "name": "401 of the token server not a refusal",
+    "file": "src/vt.js",
+    "from": "if (answer.kind === 'denied' && answer.status === 401) return { ok: false, kind: 'refused' };",
+    "to": ""
+  },
+  {
+    "name": "403 of the token server taken as a refusal",
+    "file": "src/vt.js",
+    "from": "if (answer.kind === 'denied' && answer.status === 401) return",
+    "to": "if (answer.kind === 'denied') return"
+  },
+  {
+    "name": "400 non OAuth taken as a refusal",
+    "file": "src/vt.js",
+    "from": "      ['invalid_client', 'unauthorized_client'].includes(answer.error)",
+    "to": "      true"
+  },
+  {
+    "name": "renewal on a 401 of a new token",
+    "file": "src/app.js",
+    "from": "        token.accepted.has(service) &&\n",
+    "to": ""
+  },
+  {
+    "name": "no retry after renewal",
+    "file": "src/app.js",
+    "from": "for (let attempt = 0; attempt < 2; attempt += 1) {",
+    "to": "for (let attempt = 0; attempt < 1; attempt += 1) {"
+  },
+  {
+    "name": "denied not paused",
+    "file": "src/app.js",
+    "from": "      this.startPause(service, { kind: 'denied', status: answer.status });\n      return answer;",
+    "to": "      return answer;"
+  },
+  {
+    "name": "pause not checked before a request",
+    "file": "src/app.js",
+    "from": "    if (this.pausedFor(service) > 0) return { ok: false, kind: 'paused' };\n    this.lastRequestMono",
+    "to": "    this.lastRequestMono"
+  },
+  {
+    "name": "429 not paused",
+    "file": "src/app.js",
+    "from": "if (!result.ok && ['rate', 'server', 'http'].includes(result.kind)) {",
+    "to": "if (!result.ok && ['server', 'http'].includes(result.kind)) {"
+  },
+  {
+    "name": "Retry-After ignored",
+    "file": "src/app.js",
+    "from": "if (Number.isFinite(result.retryAfter) && result.retryAfter > duration) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "pause not bounded to 6 h",
+    "file": "src/app.js",
+    "from": "duration = Math.min(PAUSE_MAX, Math.max(PAUSE_MIN, duration));",
+    "to": "duration = Math.max(PAUSE_MIN, duration);"
+  },
+  {
+    "name": "persisted pause not believed",
+    "file": "src/app.js",
+    "from": "      if (this.pauseUntilMono[service] === null || this.pauseUntilMono[service] < until) {\n        this.pauseUntilMono[service] = until;\n      }",
+    "to": "      void until;"
+  },
+  {
+    "name": "credential change keeps the refusal",
+    "file": "src/app.js",
+    "from": "    if (this.lastCreds !== undefined && this.lastCreds !== creds) {\n      this.persisted.refused = null;",
+    "to": "    if (this.lastCreds !== undefined && this.lastCreds !== creds) {"
+  },
+  {
+    "name": "one print only compared",
+    "file": "src/app.js",
+    "from": "return refused.a === prints.a && refused.b === prints.b;",
+    "to": "return refused.a === prints.a;"
+  },
+  {
+    "name": "attempt time not saved before the round",
+    "file": "src/app.js",
+    "from": "    this.persisted.lastAttemptAt = this.now();\n",
+    "to": ""
+  },
+  {
+    "name": "restart reads at once",
+    "file": "src/app.js",
+    "from": "        wait = Math.max(0, last + this.interval - wall);",
+    "to": "        wait = 0;"
+  },
+  {
+    "name": "unknown /data does not wait 30 s",
+    "file": "src/app.js",
+    "from": "        wait = Math.max(0, this.startMono + REFRESH_MIN * SECOND - mono);",
+    "to": "        wait = 0;"
+  },
+  {
+    "name": "unreadable /data overwritten",
+    "file": "src/app.js",
+    "from": "if (!this.loaded || this.storeStatus === 'unreadable') return false;",
+    "to": "if (!this.loaded) return false;"
+  },
+  {
+    "name": "clock skew not checked",
+    "file": "src/app.js",
+    "from": "if (Math.abs(skew) > CLOCK_SKEW) {",
+    "to": "if (false) {"
+  },
+  {
+    "name": "answer without Date used",
+    "file": "src/app.js",
+    "from": "if (at === null || at === undefined) return { kind: 'no_date' };",
+    "to": "if (at === null || at === undefined) return { at: this.now() };"
+  },
+  {
+    "name": "404 of an unconfirmed stop is no departure",
+    "file": "src/app.js",
+    "from": "if (!answer.ok && answer.kind === 'not_found' && this.isConfirmed(stop)) {",
+    "to": "if (!answer.ok && answer.kind === 'not_found') {"
+  },
+  {
+    "name": "unknown stop asked again at once",
+    "file": "src/app.js",
+    "from": "return entry && mono - entry.mono < MISSING_RETRY - SITUATIONS_SLACK ? entry : null;",
+    "to": "return null;"
+  },
+  {
+    "name": "cancelled departures kept",
+    "file": "src/watch.js",
+    "from": "    if (d.cancelled) {\n      cancelled += 1;\n      continue;\n    }\n",
+    "to": ""
+  },
+  {
+    "name": "ended situations in effect",
+    "file": "src/watch.js",
+    "from": "      (s.end === null || s.end > at) &&\n",
+    "to": ""
+  },
+  {
+    "name": "situation seen fires again",
+    "file": "src/app.js",
+    "from": "        if (seen[situation.id] !== undefined) continue;\n",
+    "to": ""
+  },
+  {
+    "name": "first read announces",
+    "file": "src/app.js",
+    "from": "const baseline = !previous || previous.fingerprint !== fingerprint;",
+    "to": "const baseline = false;"
+  },
+  {
+    "name": "numbers not saved before the events",
+    "file": "src/app.js",
+    "from": "    if (fresh.length > 0) await this.persist();\n",
+    "to": ""
+  },
+  {
+    "name": "situations failure not spaced",
+    "file": "src/app.js",
+    "from": "    this.situationsDue.set(key, { dueMono: start + delay, level });",
+    "to": "    void delay;"
+  },
+  {
+    "name": "400 of one stop not held",
+    "file": "src/app.js",
+    "from": "        this.setMissing(stop, failed.kind, failed.status);\n",
+    "to": ""
+  },
+  {
+    "name": "body not cut",
+    "file": "src/vt.js",
+    "from": "    if (size > max) {",
+    "to": "    if (false) {"
+  },
+  {
+    "name": "unreadable departure dropped silently",
+    "file": "src/vt.js",
+    "from": "    if (!departure) return { ok: false, kind: 'unreadable' };",
+    "to": "    if (!departure) continue;"
+  },
+  {
+    "name": "token life from expires_in ignored",
+    "file": "src/app.js",
+    "from": "expiresMono: read.life === null ? null : mono + read.life,",
+    "to": "expiresMono: null,"
+  },
+  {
+    "name": "1 s gap removed",
+    "file": "src/app.js",
+    "from": "      const wait = this.lastRequestMono + REQUEST_GAP - this.monotonic();",
+    "to": "      const wait = 0;"
+  }
+]

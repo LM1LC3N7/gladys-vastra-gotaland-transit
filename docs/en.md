@@ -1,61 +1,88 @@
-# Demo Devices Template
+# Västra Götaland Transit
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Unofficial integration, not affiliated with Västtrafik. It shows, in Gladys, the next departures (trams, buses,
+boats, trains) at up to four stop areas of Västra Götaland and the traffic situations in effect there. The data
+comes from the open APIs of Västtrafik (CC0 1.0): Planera Resa v4 for the departures, Traffic Situations v1 for
+the disruptions.
 
-## What you get
+This version was **never tested with a real key**: it was written from the official definitions of the APIs
+(OpenAPI of Planera Resa v4, Swagger of Traffic Situations v1, the OAuth 2 guide of the portal) and tested
+against simulated answers. Please report what you see with a real key.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+## What you need
+
+1. A free account on the [Västtrafik developer portal](https://developer.vasttrafik.se/).
+2. An application registered there, subscribed to **Planera Resa v4** and to **Traffic Situations**
+   ("Störning"). A subscription added later is seen with the next access token (within 24 hours) or after a
+   restart of the integration.
+3. The **key** and the **secret** of that application, copied into the configuration. Gladys keeps them in its
+   database, does not show them again, and sends them only to Västtrafik (to ask an access token). The terms of
+   the portal forbid giving your key to anyone else: each Gladys uses its own application.
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+- **Key** and **Secret**: both, or nothing is sent.
+- **Language of the texts**: English or French for the device names and the departure texts. Stop names,
+  destinations and traffic situations stay as Västtrafik sends them (mostly Swedish).
+- **Read interval**: 30 to 600 seconds (60 by default) for the departures. The traffic situations are read every
+  5 minutes.
+- **Stop 1 to 4**: the 16-digit **gid of a stop area** (e.g. `9021014001760000` for Brunnsparken,
+  `9021014008000000` for Göteborg Centralstationen), an optional name, optional platforms (`A, C2`: only those
+  platforms) and optional lines (`6, 11, GRÖN`: only those lines; a traffic situation naming other lines only is
+  left out). The gid is the one the Planera Resa search `locations/by-text` gives.
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+## Devices
 
-## Actions
+One device per stop, read-only, with:
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+- **Next departure** and **Following departure** (texts): `6 → Kortedala in 4 min (09:18, platform C, 2 min late)`.
+  The time is the real-time estimate when Västtrafik has one, else the timetable time (said so). A cancelled
+  departure is left out; a partly cancelled one is marked. When there is none: `No departure (read 09:14)`.
+- **Departures (30 min)** (counter): the departures within the next 30 minutes.
+- **Departures** (text): a summary by line and destination, with the time of the read.
+- **Traffic situations in effect** (counter) and **Traffic situation** (text: the most severe one, and how many
+  more).
 
-## Scenes
+A failed or unreadable read publishes nothing: the previous values stay, with their read time in the texts, and
+the status of the integration says since when nothing was published. A stop area that Västtrafik does not know
+(or that has no traffic soon: the API gives the same answer, 404) is asked again 30 minutes later; once
+Västtrafik has answered for that gid, a 404 means "no departure".
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+## Scene trigger
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+**New traffic situation at a stop**: a situation in effect appears for the first time at a watched stop, started
+within the last 24 hours. The first read after a start, or after a change of the stop, only learns what is
+there. Optional filter on the severity (severe, normal, slight). Variables: title, description, severity,
+situation number, lines.
 
-## Dashboard
+## Pace and courtesy
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+The terms of the portal ask to keep the use to what the purpose needs; Västtrafik publishes no numeric quota.
 
-## Troubleshooting
+- One request at a time, 1 second at least between two.
+- One departures request per stop and per read; the traffic situations every 5 minutes per stop.
+- One access token, kept in memory (not in `/data`) and used until it expires (24 hours, renewed when less than
+  30 seconds are left). Two token requests are 60 seconds apart at least; after a restart, a new token is asked.
+- A 401 on a token that the same API answered before: one new token and one retry. A 401 or 403 on a new token
+  means the application lacks the subscription: that API is asked again later (2 minutes, doubled up to 1 hour),
+  the key and secret are not taken as refused.
+- 429 and server errors pause that service (the `Retry-After` of Västtrafik when longer, 1 minute to 6 hours,
+  doubled each time), kept in `/data` over a restart.
+- Refused key and secret (the token server answers 401 or `invalid_client`): nothing is sent with them until
+  they change, or until the button **Show the last read / retry the key** gets a token (one token request per
+  press, 30 seconds apart at least). Only two salted 8-bit prints of the pair are kept in `/data`, never the key,
+  the secret nor the token.
+- A restart, a reconnection, a saved unchanged configuration, Discovery or the button do not read sooner than
+  the interval (the time of the last read is kept in `/data`).
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+## Privacy
+
+The key, the secret and the access token travel in HTTP headers to `ext-api.vasttrafik.se` only. They are not
+written in the logs, in `/data`, in the status nor in an error. `/data` holds the time of the last read, the
+pauses, the prints of refused credentials, and salted fingerprints of the stops with the numbers of the traffic
+situations already announced.
+
+## Data and license
+
+Västtrafik data is published under CC0 1.0. Västtrafik provides its APIs "as is", without guarantee of
+availability or accuracy. The integration is not a ticket app and uses no logo nor brand of Västtrafik.

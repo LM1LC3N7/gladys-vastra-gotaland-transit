@@ -1,67 +1,90 @@
-# Template de démonstration
+# Västra Götaland Transit
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Intégration non officielle, sans lien avec Västtrafik. Elle affiche dans Gladys les prochains départs (trams, bus,
+bateaux, trains) à quatre zones d'arrêt de Västra Götaland au plus, et les perturbations en cours. Les données
+viennent des API ouvertes de Västtrafik (CC0 1.0) : Planera Resa v4 pour les départs, Traffic Situations v1 pour
+les perturbations.
 
-## Ce que vous obtenez
+Cette version n'a **jamais été testée avec une vraie clé** : elle a été écrite d'après les définitions officielles
+des API (OpenAPI de Planera Resa v4, Swagger de Traffic Situations v1, guide OAuth 2 du portail) et testée sur
+des réponses simulées. Merci de signaler ce que vous voyez avec une vraie clé.
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+## Ce qu'il faut
+
+1. Un compte gratuit sur le [portail développeur de Västtrafik](https://developer.vasttrafik.se/).
+2. Une application enregistrée sur ce portail, abonnée à **Planera Resa v4** et à **Traffic Situations**
+   (« Störning »). Un abonnement ajouté plus tard est vu avec le jeton d'accès suivant (sous 24 heures) ou après
+   un redémarrage de l'intégration.
+3. La **clé** et le **secret** de cette application, copiés dans la configuration. Gladys les garde dans sa base,
+   ne les réaffiche pas et ne les envoie qu'à Västtrafik (pour demander un jeton d'accès). Les conditions du
+   portail interdisent de donner sa clé à un tiers : chaque Gladys utilise sa propre application.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+- **Clé** et **Secret** : les deux, sinon rien n'est envoyé.
+- **Langue des textes** : anglais ou français pour les noms d'appareils et les textes de départ. Les noms
+  d'arrêts, destinations et perturbations restent tels que Västtrafik les envoie (surtout en suédois).
+- **Intervalle de lecture** : 30 à 600 secondes (60 par défaut) pour les départs. Les perturbations sont lues
+  toutes les 5 minutes.
+- **Arrêt 1 à 4** : le **gid à 16 chiffres d'une zone d'arrêt** (ex. `9021014001760000` pour Brunnsparken,
+  `9021014008000000` pour Göteborg Centralstationen), un nom facultatif, des quais facultatifs (`A, C2` : ces
+  quais seulement) et des lignes facultatives (`6, 11, GRÖN` : ces lignes seulement ; une perturbation qui ne
+  nomme que d'autres lignes est écartée). Le gid est celui que donne la recherche `locations/by-text` de Planera
+  Resa.
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+## Appareils
 
-## Actions
+Un appareil par arrêt, en lecture seule, avec :
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+- **Prochain départ** et **Départ suivant** (textes) : `6 → Kortedala dans 4 min (09:18, quai C, 2 min de retard)`.
+  L'heure est l'estimation temps réel quand Västtrafik en a une, sinon l'horaire théorique (indiqué). Un départ
+  supprimé est écarté ; un départ partiellement supprimé est signalé. S'il n'y en a pas : `Aucun départ (lu à 09:14)`.
+- **Départs (30 min)** (compteur) : les départs des 30 prochaines minutes.
+- **Départs** (texte) : un résumé par ligne et destination, avec l'heure de la lecture.
+- **Perturbations en cours** (compteur) et **Perturbation** (texte : la plus grave, et combien d'autres).
 
-## Scènes
+Une lecture échouée ou illisible ne publie rien : les valeurs précédentes restent, avec leur heure de lecture
+dans les textes, et le statut de l'intégration dit depuis quand rien n'a été publié. Une zone d'arrêt que
+Västtrafik ne connaît pas (ou sans trafic sous peu : l'API donne la même réponse, 404) est redemandée 30 minutes
+plus tard ; une fois que Västtrafik a répondu pour ce gid, un 404 veut dire « aucun départ ».
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+## Déclencheur de scène
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+**Nouvelle perturbation à un arrêt** : une perturbation en cours apparaît pour la première fois à un arrêt suivi,
+commencée dans les dernières 24 heures. La première lecture après un démarrage, ou après un changement d'arrêt,
+ne fait qu'apprendre ce qui est là. Filtre facultatif sur la gravité (severe, normal, slight). Variables : titre,
+description, gravité, numéro de la perturbation, lignes.
 
-## Tableau de bord
+## Rythme et courtoisie
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+Les conditions du portail demandent de limiter l'usage au nécessaire ; Västtrafik ne publie aucun nombre maximal de requêtes.
 
-## Dépannage
+- Une requête à la fois, 1 seconde au moins entre deux.
+- Une requête de départs par arrêt et par lecture ; les perturbations toutes les 5 minutes par arrêt.
+- Un seul jeton d'accès, gardé en mémoire (pas dans `/data`) et utilisé jusqu'à son expiration (24 heures,
+  renouvelé quand il en reste moins de 30 secondes). Deux demandes de jeton sont espacées de 60 secondes au moins ;
+  après un redémarrage, un nouveau jeton est demandé.
+- Un 401 sur un jeton que la même API avait accepté : un nouveau jeton et un nouvel essai. Un 401 ou un 403 sur un
+  jeton neuf veut dire que l'application n'a pas l'abonnement : cette API est redemandée plus tard (2 minutes,
+  doublé jusqu'à 1 heure), la clé et le secret ne sont pas considérés comme refusés.
+- 429 et erreurs serveur mettent ce service en pause (le `Retry-After` de Västtrafik s'il est plus long, de
+  1 minute à 6 heures, doublé à chaque fois), gardée dans `/data` après un redémarrage.
+- Clé et secret refusés (le serveur de jetons répond 401 ou `invalid_client`) : plus rien n'est envoyé avec eux
+  tant qu'ils ne changent pas, ou que le bouton **Voir la dernière lecture / réessayer la clé** n'obtient pas de
+  jeton (une demande de jeton par appui, 30 secondes au moins entre deux). Seules deux empreintes salées de
+  8 bits de la paire sont gardées dans `/data`, jamais la clé, le secret ni le jeton.
+- Un redémarrage, une reconnexion, une configuration enregistrée sans changement, la Découverte ou le bouton ne
+  lisent pas plus tôt que l'intervalle (l'heure de la dernière lecture est gardée dans `/data`).
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+## Vie privée
+
+La clé, le secret et le jeton d'accès voyagent dans des en-têtes HTTP vers `ext-api.vasttrafik.se` seulement. Ils
+ne sont écrits ni dans les journaux, ni dans `/data`, ni dans le statut, ni dans une erreur. `/data` contient
+l'heure de la dernière lecture, les pauses, les empreintes d'identifiants refusés, et des empreintes salées des
+arrêts avec les numéros des perturbations déjà annoncées.
+
+## Données et licence
+
+Les données de Västtrafik sont publiées sous CC0 1.0. Västtrafik fournit ses API « en l'état », sans garantie de
+disponibilité ni d'exactitude. L'intégration n'est pas une application de billetterie et n'utilise ni logo ni
+marque de Västtrafik.
