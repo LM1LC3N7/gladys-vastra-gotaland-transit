@@ -1,6 +1,6 @@
 {
   "name": "gladys-vastra-gotaland-transit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Unofficial Västra Götaland transit integration for Gladys Assistant: next departures and traffic situations at your stops, from the open APIs of Västtrafik (Planera Resa v4, Traffic Situations).",
   "type": "module",

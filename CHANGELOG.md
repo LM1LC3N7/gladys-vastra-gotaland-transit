@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-03
+
 ### Added
 
 - The next departures at up to four stop areas of Västra Götaland (Planera Resa v4) and the traffic situations
@@ -20,3 +22,6 @@ the notes of the version's GitHub Release.
 - OAuth 2 client credentials: one access token kept in memory until it expires, token requests 60 s apart at
   least, one renewal and retry on a 401 of an API that accepted the token; refused credentials never sent again
   until they change or the button's retry gets a token; pauses on 429 and server errors, kept in `/data`.
+
+[Unreleased]: https://github.com/LM1LC3N7/gladys-vastra-gotaland-transit/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/LM1LC3N7/gladys-vastra-gotaland-transit/releases/tag/v0.1.1
