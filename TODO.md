@@ -68,3 +68,7 @@
 - **Not done in 0.1.0**: stop search by name in the configuration (the gid is asked), arrivals, vehicle
   positions, occupancy, Commuter Parkings and Geography APIs.
 - **Mutation**: see `scripts/mutants.json` (guards of the token, refusal, pauses, restart pace).
+
+## Next patch
+
+- Review r1 minors (`_lots/lot26/reviews/vastra-gotaland-transit-r1.md`): keep disruptions in /data and do not clear every stop on a stop change; docs say "new token and retry" but nothing happens within 60 s of the last request; a 403 on an accepted token renews it (surviving mutant); `apiCall` asks for a token before checking the service pause; one unreadable departure or disruption blocks the whole stop.
