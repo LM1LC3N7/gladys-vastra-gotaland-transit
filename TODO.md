@@ -68,6 +68,7 @@
 - **Not done in 0.1.0**: stop search by name in the configuration (the gid is asked), arrivals, vehicle
   positions, occupancy, Commuter Parkings and Geography APIs.
 - **Mutation**: see `scripts/mutants.json` (guards of the token, refusal, pauses, restart pace).
+- Official logo (rule of Louis 2026-12-05): forbidden, no logo. The Västtrafik portal terms (read 2026-12-03, repeated in the decision above) refuse the use of the brand and logo without special permission. Trademark owner not readable on vasttrafik.se (footer names no legal entity): notice says "their respective owner".
 
 ## Next patch
 

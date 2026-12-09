@@ -1,9 +1,11 @@
 # Västra Götaland Transit
 
-Intégration non officielle, sans lien avec Västtrafik. Elle affiche dans Gladys les prochains départs (trams, bus,
+Cette intégration affiche dans Gladys les prochains départs (trams, bus,
 bateaux, trains) à quatre zones d'arrêt de Västra Götaland au plus, et les perturbations en cours. Les données
 viennent des API ouvertes de Västtrafik (CC0 1.0) : Planera Resa v4 pour les départs, Traffic Situations v1 pour
 les perturbations.
+
+Västtrafik et son logo sont des marques de leur titulaire. Cette intégration est non officielle, sans lien avec Västtrafik ni approuvée par Västtrafik. Elle n'utilise ni logo ni marque de Västtrafik.
 
 Cette version n'a **jamais été testée avec une vraie clé** : elle a été écrite d'après les définitions officielles
 des API (OpenAPI de Planera Resa v4, Swagger de Traffic Situations v1, guide OAuth 2 du portail) et testée sur

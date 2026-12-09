@@ -2,11 +2,13 @@
 
 ![cover](cover.png)
 
-Unofficial external integration for [Gladys Assistant](https://gladysassistant.com), not affiliated with Västtrafik:
+Unofficial external integration for [Gladys Assistant](https://gladysassistant.com):
 the next departures and the traffic situations in effect at up to four stop areas of Västra
 Götaland (Göteborg and the region), from the open APIs of Västtrafik (data under CC0 1.0): Planera Resa v4 and
 Traffic Situations v1, with the free key and secret of your own application on the
 [Västtrafik developer portal](https://developer.vasttrafik.se/).
+
+Västtrafik and its logo are trademarks of their respective owner. This integration is unofficial and is not affiliated with Västtrafik, nor endorsed or sponsored by it. It uses no Västtrafik logo or brand.
 
 This version was **never tested with a real key**: it was written from the official API definitions and tested
 against simulated answers.

@@ -27,3 +27,5 @@ definitions; none is a capture of the live service.
 
 The only runtime dependency is `@gladysassistant/integration-sdk` (Apache-2.0); its license ships in
 `node_modules/@gladysassistant/integration-sdk/LICENSE` of the image.
+
+Västtrafik and its logo are trademarks of their respective owner. This integration is unofficial and is not affiliated with Västtrafik, nor endorsed or sponsored by it. It uses no Västtrafik logo or brand.
