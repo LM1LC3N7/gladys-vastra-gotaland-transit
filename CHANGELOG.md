@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-09
+
 ### Changed
 
 - Trademark notice for Västtrafik (docs only; no logo, the portal terms forbid it)
@@ -27,5 +29,6 @@ the notes of the version's GitHub Release.
   least, one renewal and retry on a 401 of an API that accepted the token; refused credentials never sent again
   until they change or the button's retry gets a token; pauses on 429 and server errors, kept in `/data`.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-vastra-gotaland-transit/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/LM1LC3N7/gladys-vastra-gotaland-transit/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/LM1LC3N7/gladys-vastra-gotaland-transit/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/LM1LC3N7/gladys-vastra-gotaland-transit/releases/tag/v0.1.1
